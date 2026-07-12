@@ -14,3 +14,4 @@ webview-ui/**
 node_modules/**
 .vscode/**
 smoke.js
+.github/**

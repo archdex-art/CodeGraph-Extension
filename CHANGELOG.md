@@ -2,6 +2,11 @@
 
 All notable changes to CodeGraph Local are documented here.
 
+## 0.4.1
+
+- Relicensed from MIT to Apache License 2.0 (adds an explicit patent grant and patent-retaliation clause).
+- Excluded `.github/` workflow files from the packaged `.vsix` (were being bundled unnecessarily).
+
 ## 0.4.0
 
 - Dashboard now docks in the Activity Bar sidebar (`WebviewViewProvider`) instead of opening as a separate editor tab, alongside the Findings tree view.

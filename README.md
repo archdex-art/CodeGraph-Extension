@@ -70,4 +70,4 @@ Press **F5** in VS Code to launch the Extension Development Host.
 
 ## License
 
-MIT
+Apache License 2.0 — see [LICENSE](LICENSE).

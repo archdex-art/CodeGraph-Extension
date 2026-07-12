@@ -44,28 +44,26 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="flex items-center justify-between px-6 py-3 border-b border-white-5" style={{ flexShrink: 0 }}>
+      <div className="flex flex-col gap-2 px-3 py-3 border-b border-white-5" style={{ flexShrink: 0 }}>
         <div className="flex items-center gap-2">
           <Network className="w-4 h-4 text-cyan-400" />
           <span className="text-sm font-semibold text-white">CodeGraph Local</span>
           {scanResult && <span className="text-xs text-gray-500">· {scanResult.fileCount} files</span>}
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="tab-bar">
-            {TABS.map((t) => (
-              <button key={t.id} onClick={() => setTab(t.id)} className={`tab-btn ${tab === t.id ? "active" : ""}`}>
-                {t.icon} {t.label}
-              </button>
-            ))}
-          </div>
           <button
             onClick={() => postToExtension({ type: "rescan" })}
-            className="graph-ctrl-btn graph-ctrl-btn-wide"
+            className="graph-ctrl-btn"
             title="Rescan workspace"
-            style={{ display: "flex", alignItems: "center", gap: 4 }}
+            style={{ marginLeft: "auto" }}
           >
-            <RefreshCw className="w-3 h-3" /> Rescan
+            <RefreshCw className="w-3 h-3" />
           </button>
+        </div>
+        <div className="tab-bar" style={{ width: "100%" }}>
+          {TABS.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)} className={`tab-btn ${tab === t.id ? "active" : ""}`}>
+              {t.icon} {t.label}
+            </button>
+          ))}
         </div>
       </div>
       <div className="content">

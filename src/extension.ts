@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { registerAgentCommands } from "./commands/agents.js";
 import { registerContextCommand } from "./commands/context.js";
-import { DashboardPanel } from "./commands/dashboard.js";
+import { DashboardViewProvider } from "./commands/dashboard.js";
 import { registerIntelCommands } from "./commands/intel.js";
 import { FindingsDiagnostics } from "./diagnostics.js";
 import { CodeGraphSession } from "./session.js";
@@ -33,8 +33,12 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.window.registerTreeDataProvider("codegraphLocal.findingsView", findingsProvider));
   context.subscriptions.push(vscode.commands.registerCommand("codegraphLocal.findingsView.refresh", () => findingsProvider.refresh()));
 
+  const dashboardProvider = new DashboardViewProvider(context, session);
+  context.subscriptions.push(dashboardProvider);
+  context.subscriptions.push(vscode.window.registerWebviewViewProvider(DashboardViewProvider.viewId, dashboardProvider));
+
   context.subscriptions.push(
-    vscode.commands.registerCommand("codegraphLocal.showDashboard", () => DashboardPanel.createOrShow(context, session)),
+    vscode.commands.registerCommand("codegraphLocal.showDashboard", () => dashboardProvider.reveal()),
     vscode.commands.registerCommand("codegraphLocal.findingsView.rescan", () => vscode.commands.executeCommand("codegraphLocal.scanWorkspace")),
     vscode.commands.registerCommand("codegraphLocal.scanWorkspace", async () => {
       const folder = requireWorkspaceFolder();

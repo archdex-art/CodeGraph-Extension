@@ -2,7 +2,7 @@
   "name": "codegraph-local",
   "displayName": "CodeGraph Local — Standalone Code Intelligence",
   "description": "Symbol-level code intelligence, a blast-radius-weighted health score, and a deterministic 7-agent remediation swarm — entirely local, in-process, zero external server. Install and it works on whatever workspace is open, like any other extension.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "publisher": "codegraph-local",
   "license": "MIT",
@@ -129,6 +129,12 @@
     },
     "views": {
       "codegraphLocal": [
+        {
+          "id": "codegraphLocal.dashboardView",
+          "type": "webview",
+          "name": "Dashboard",
+          "icon": "media/activitybar-icon.svg"
+        },
         {
           "id": "codegraphLocal.findingsView",
           "name": "Findings",

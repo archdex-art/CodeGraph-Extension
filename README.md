@@ -2,14 +2,35 @@
 
 **A self-contained, in-process code analysis engine for VS Code.**
 
-CodeGraph Local brings symbol-level code intelligence, a blast-radius-weighted health score, and a deterministic 7-agent remediation swarm directly into your editor. **It is fully standalone.** It requires no external server, no network calls, no SQLite database, and no LLM API keys. Install it, and it analyzes whatever TypeScript/JavaScript workspace you have open.
+CodeGraph Local brings symbol-level code intelligence, a blast-radius-weighted health score, and a deterministic 7-agent remediation swarm directly into your editor sidebar. **It is fully standalone.** No external server, no network calls, no SQLite database, no LLM API keys. Install it, and it analyzes whatever TypeScript/JavaScript workspace you have open.
+
+| Overview | Network Graph | Agent Swarm |
+|---|---|---|
+| ![Overview tab: health score and dimension breakdown](media/screenshots/overview.png) | ![Network tab: force-directed symbol call graph](media/screenshots/network.png) | ![Agent Swarm tab: prioritized findings from 7 specialist agents](media/screenshots/agent-swarm.png) |
+
+## Install
+
+**From the Marketplace:** search **"CodeGraph Local"** in the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), or:
+
+```bash
+code --install-extension codegraph-local.codegraph-local
+```
+
+**From a `.vsix` (GitHub Releases):** download the latest `.vsix` from [Releases](https://github.com/archdex-art/CodeGraph-Extension/releases), then:
+
+```bash
+code --install-extension codegraph-local-<version>.vsix
+```
+
+Open the **CodeGraph Local** icon in the Activity Bar, run **CodeGraph Local: Scan Workspace**, done.
 
 ## What it does
 
 | Feature | Command / UI |
 |---|---|
-| Health score (0–100) | Auto-scans on open → Status bar (bottom-left) |
-| Agent swarm (Security, Perf, Refactor, Dead code, Deps, Architecture, Test) | `CodeGraph Local: Run Agent Swarm` → Problems panel + Activity Bar |
+| Health score (0–100) | Auto-scans on open → Status bar (bottom-left) + Dashboard sidebar |
+| Agent swarm (Security, Perf, Refactor, Dead code, Deps, Architecture, Test) | `CodeGraph Local: Run Agent Swarm` → Problems panel + Dashboard sidebar |
+| Interactive network graph | Dashboard sidebar → Network tab (zoom, pan, search-to-focus, hover-to-highlight) |
 | Symbol search (ranked by fan-in / connectivity) | `CodeGraph Local: Search Symbols` |
 | Callers / Callees / Impact at cursor | `CodeGraph Local: Show Callers/Callees/Impact` |
 | Graph-RAG context generation | `CodeGraph Local: Generate Context for Task` |
@@ -20,7 +41,7 @@ CodeGraph Local brings symbol-level code intelligence, a blast-radius-weighted h
 ## Architecture
 
 This extension contains its own custom-built analysis engine (`src/engine/`):
-1. **File Scanner:** fast filesystem walker that strictly honors glob excludes to skip `node_modules` and build directories.
+1. **File Scanner:** fast filesystem walker that strictly honors glob excludes (and the workspace's `.gitignore`) to skip `node_modules` and build directories.
 2. **Symbol Extractor:** uses the TypeScript Compiler API to walk the AST, extracting functions, methods, classes, and types, along with all call expressions and import bindings.
 3. **Graph Builder:** resolves raw calls across files using a TypeScript NodeNext-compatible module resolver, building a `SymbolGraph` with `fanIn`/`fanOut` metrics.
 4. **Health Score:** penalizes structural and textual smells (eval, hardcoded secrets, empty catch blocks, missing lockfiles, god files) weighted by their blast radius in the graph.

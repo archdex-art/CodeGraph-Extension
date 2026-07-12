@@ -1,0 +1,46 @@
+name: Release
+
+# Triggered by pushing a tag like `v0.5.0` (must match the "version" in package.json).
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test
+      - run: npm run bundle
+      - run: npx @vscode/vsce package --no-dependencies
+
+      # Attach the .vsix to a GitHub Release — always runs, no external account needed.
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "*.vsix"
+          generate_release_notes: true
+
+      # Publish to the VS Code Marketplace — requires a `VSCE_PAT` repo secret
+      # (Marketplace publisher Personal Access Token). Skipped, not failed, if unset.
+      - name: Publish to VS Code Marketplace
+        if: ${{ env.VSCE_PAT != '' }}
+        run: npx @vscode/vsce publish --no-dependencies -p "$VSCE_PAT"
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+      # Publish to Open VSX — requires an `OVSX_PAT` repo secret
+      # (open-vsx.org access token). Skipped, not failed, if unset.
+      - name: Publish to Open VSX
+        if: ${{ env.OVSX_PAT != '' }}
+        run: npx ovsx publish --no-dependencies -p "$OVSX_PAT"
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}

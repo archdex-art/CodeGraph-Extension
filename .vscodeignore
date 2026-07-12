@@ -1,0 +1,13 @@
+src/**
+dist/**
+**/*.test.js
+**/*.map
+**/*.tsbuildinfo
+tsconfig.json
+esbuild.config.mjs
+vitest.config.ts
+.eslintrc.json
+.gitignore
+**/*.ts
+node_modules/**
+.vscode/**

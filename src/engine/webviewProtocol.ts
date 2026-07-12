@@ -12,4 +12,5 @@ export type WebviewToExtensionMessage =
   | { readonly type: "ready" }
   | { readonly type: "open-file"; readonly file: string; readonly line?: number }
   | { readonly type: "request-rag"; readonly task: string }
-  | { readonly type: "request-swarm" };
+  | { readonly type: "request-swarm" }
+  | { readonly type: "rescan" };

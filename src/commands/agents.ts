@@ -55,7 +55,7 @@ async function generateFix(session: CodeGraphSession, output: vscode.OutputChann
     async () => {
       try {
         // Run the sandboxed execution using the same configuration as the main scan
-        const result = executeFixes(folder.uri.fsPath, (root) => {
+        const result = await executeFixes(folder.uri.fsPath, async (root) => {
           const config = vscode.workspace.getConfiguration("codegraphLocal");
           const index = new WorkspaceIndex(root, {
             excludeGlobs: config.get<string[]>("exclude") ?? [],

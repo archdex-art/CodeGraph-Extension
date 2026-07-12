@@ -115,6 +115,9 @@ export class DashboardPanel {
           vscode.window.showErrorMessage(String(e));
         }
         break;
+      case "rescan":
+        void vscode.commands.executeCommand("codegraphLocal.scanWorkspace");
+        break;
       case "request-rag":
         if (this.session.index?.isIndexed) {
           try {

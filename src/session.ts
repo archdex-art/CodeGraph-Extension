@@ -25,8 +25,8 @@ export class CodeGraphSession implements vscode.Disposable {
     return this._plan;
   }
 
-  /** Performs a full synchronous scan of the workspace, rebuilding the index. */
-  async scanWorkspace(folder: vscode.WorkspaceFolder): Promise<void> {
+  /** Performs a full scan of the workspace, rebuilding the index. Yields to the event loop periodically — never fully blocks the extension host. */
+  async scanWorkspace(folder: vscode.WorkspaceFolder, onProgress?: (scanned: number, total: number) => void): Promise<void> {
     const config = vscode.workspace.getConfiguration("codegraphLocal");
     this._index = new WorkspaceIndex(folder.uri.fsPath, {
       excludeGlobs: config.get<string[]>("exclude") ?? [],
@@ -34,11 +34,8 @@ export class CodeGraphSession implements vscode.Disposable {
       godFileLoc: config.get<number>("godFileLoc") ?? 500,
     });
 
-    // The scan is synchronous (Node fs calls), but we wrap it in a microtask
-    // so the UI can paint the "Scanning..." progress bar first.
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    this._index.scan();
-    
+    await this._index.scan(onProgress);
+
     // Clear old plan when graph changes
     this._plan = undefined;
     this.changeEmitter.fire();

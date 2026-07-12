@@ -11,11 +11,14 @@ export interface ScanFilesOptions {
   readonly extensions: readonly string[]; // e.g. [".ts", ".tsx"]
   readonly excludeGlobs: readonly string[];
   readonly maxFiles: number;
+  /** Files larger than this (bytes) are skipped entirely — avoids parsing generated/data blobs that slipped past excludes. */
+  readonly maxFileSizeBytes?: number;
 }
 
 export interface ScanFilesResult {
   readonly files: ScannedFile[];
   readonly truncated: boolean;
+  readonly skippedLargeFiles: number;
 }
 
 /**
@@ -26,8 +29,10 @@ export interface ScanFilesResult {
  * followed, to avoid infinite loops on a cyclic link.
  */
 export function scanFiles(root: string, options: ScanFilesOptions): ScanFilesResult {
+  const maxFileSizeBytes = options.maxFileSizeBytes ?? 2 * 1024 * 1024;
   const files: ScannedFile[] = [];
   let truncated = false;
+  let skippedLargeFiles = 0;
   const stack: string[] = [root];
 
   outer: while (stack.length > 0) {
@@ -55,6 +60,12 @@ export function scanFiles(root: string, options: ScanFilesOptions): ScanFilesRes
       if (!options.extensions.includes(extname(entry.name))) continue;
       if (matchesAnyGlob(relPath, options.excludeGlobs)) continue;
 
+      const stats = statSafe(absPath);
+      if (stats && stats.size > maxFileSizeBytes) {
+        skippedLargeFiles += 1;
+        continue;
+      }
+
       if (files.length >= options.maxFiles) {
         truncated = true;
         break outer;
@@ -63,7 +74,7 @@ export function scanFiles(root: string, options: ScanFilesOptions): ScanFilesRes
     }
   }
 
-  return { files, truncated };
+  return { files, truncated, skippedLargeFiles };
 }
 
 export function readFileText(absPath: string): string | undefined {

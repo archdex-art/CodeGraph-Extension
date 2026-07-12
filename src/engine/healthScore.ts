@@ -25,7 +25,7 @@ const DIMENSION_WEIGHT: Record<Dimension, number> = {
 const SECRET_PATTERN = /(api[_-]?key|secret|password|token)\s*[:=]\s*['"][a-zA-Z0-9_\-/+]{12,}['"]/gi;
 const EMPTY_CATCH_PATTERN = /catch\s*\([^)]*\)\s*\{\s*\}/g;
 const TODO_PATTERN = /\/\/\s*(TODO|FIXME|XXX)\b/gi;
-const SQL_CONCAT_PATTERN = /\b(SELECT|INSERT|UPDATE|DELETE)\b[^;'"]*['"]\s*\+\s*\w/gi;
+const SQL_CONCAT_PATTERN = /\b(SELECT|INSERT|UPDATE|DELETE)\b[^;'"]{0,300}['"]\s*\+\s*\w/gi;
 const HIGH_COMPLEXITY_THRESHOLD = 15;
 
 /**

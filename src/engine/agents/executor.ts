@@ -6,14 +6,14 @@ import type { ExecutionStep, FixResult, ScanResult } from "../types.js";
 import { FIXERS } from "./fixers.js";
 
 /** Function signature of the main workspace scanner, injected to avoid circular dependencies. */
-export type ScannerFn = (root: string) => ScanResult;
+export type ScannerFn = (root: string) => Promise<ScanResult>;
 
 /**
  * Sandboxed verified-fix executor: copies the target workspace to a
  * disposable temp directory, applies deterministic fixers, re-runs the
  * engine to verify no score/issue regression, and builds a unified diff.
  */
-export function executeFixes(workspaceRoot: string, scan: ScannerFn): FixResult {
+export async function executeFixes(workspaceRoot: string, scan: ScannerFn): Promise<FixResult> {
   const steps: ExecutionStep[] = [];
   const start = Date.now();
   let ms = start;
@@ -31,7 +31,7 @@ export function executeFixes(workspaceRoot: string, scan: ScannerFn): FixResult 
     cpSync(workspaceRoot, sandbox, { recursive: true, filter: (src) => !src.includes("node_modules") && !src.includes(".git") });
     pushStep("acquire", "Copied workspace to sandbox", true);
 
-    const baseline = scan(sandbox);
+    const baseline = await scan(sandbox);
     pushStep("analyze", `Indexed baseline (score: ${baseline.score}, issues: ${baseline.issues.length})`, true);
 
     let applied = 0;
@@ -88,7 +88,7 @@ export function executeFixes(workspaceRoot: string, scan: ScannerFn): FixResult 
       };
     }
 
-    const verification = scan(sandbox);
+    const verification = await scan(sandbox);
     const scoreRegressed = verification.score < baseline.score;
     const issuesRegressed = verification.issues.length > baseline.issues.length;
     const verified = !scoreRegressed && !issuesRegressed;

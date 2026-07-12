@@ -42,10 +42,16 @@ export function activate(context: vscode.ExtensionContext): void {
 
       await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title: "CodeGraph Local: Scanning workspace…", cancellable: false },
-        async () => {
+        async (progress) => {
           try {
             output.appendLine(`Scanning ${folder.uri.fsPath}...`);
-            await session.scanWorkspace(folder);
+            let lastReported = 0;
+            await session.scanWorkspace(folder, (scanned, total) => {
+              if (total === 0) return;
+              const percent = Math.round((scanned / total) * 100);
+              progress.report({ increment: percent - lastReported, message: `${scanned}/${total} files` });
+              lastReported = percent;
+            });
             const res = session.index!.scanResult;
             output.appendLine(`Scanned ${res.fileCount} files (${res.loc} LOC). Found ${res.graph.stats.symbols} symbols, ${res.graph.stats.edges} edges. Score: ${res.score}/100.`);
             if (res.truncated) output.appendLine("[warn] Scan truncated due to maxFiles limit.");

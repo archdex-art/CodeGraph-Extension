@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { Finding } from "./api/types.js";
+import type { Finding } from "./engine/types.js";
 import { diagnosticMessageFor, diagnosticSeverityFor } from "./findingSeverity.js";
 
 const SEVERITY_MAP: Record<0 | 1 | 2 | 3, vscode.DiagnosticSeverity> = {

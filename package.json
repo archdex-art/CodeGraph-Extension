@@ -1,80 +1,90 @@
 {
-  "name": "codegraph-companion",
-  "displayName": "CodeGraph Companion",
-  "description": "Bring a running CodeGraph server's health score, symbol-level code intelligence, and deterministic agent-swarm findings directly into VS Code — Problems panel diagnostics, callers/callees/impact/cycles/dead-code lookups, verified fix diffs, and Graph-RAG context generation, all against your own self-hosted CodeGraph instance.",
+  "name": "codegraph-local",
+  "displayName": "CodeGraph Local — Standalone Code Intelligence",
+  "description": "Symbol-level code intelligence, a blast-radius-weighted health score, and a deterministic 7-agent remediation swarm — entirely local, in-process, zero external server. Install and it works on whatever workspace is open, like any other extension.",
   "version": "0.1.0",
   "private": true,
-  "publisher": "codegraph-companion",
+  "publisher": "codegraph-local",
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": ["Linters", "Visualization", "Other"],
-  "keywords": ["codegraph", "code intelligence", "health score", "dependency graph", "remediation", "call graph"],
-  "activationEvents": [],
+  "keywords": ["code intelligence", "health score", "call graph", "remediation", "dead code", "circular dependency"],
+  "activationEvents": ["onStartupFinished"],
   "main": "./bundle/extension.js",
   "contributes": {
     "commands": [
-      { "command": "codegraph.connect", "title": "CodeGraph: Connect Workspace to a Repo", "category": "CodeGraph" },
-      { "command": "codegraph.indexWorkspace", "title": "CodeGraph: Index This Workspace", "category": "CodeGraph" },
-      { "command": "codegraph.refresh", "title": "CodeGraph: Refresh Health Score", "category": "CodeGraph" },
-      { "command": "codegraph.searchSymbols", "title": "CodeGraph: Search Symbols", "category": "CodeGraph" },
-      { "command": "codegraph.showCallers", "title": "CodeGraph: Show Callers of Symbol at Cursor", "category": "CodeGraph" },
-      { "command": "codegraph.showCallees", "title": "CodeGraph: Show Callees of Symbol at Cursor", "category": "CodeGraph" },
-      { "command": "codegraph.showImpact", "title": "CodeGraph: Show Impact of Symbol at Cursor", "category": "CodeGraph" },
-      { "command": "codegraph.findCycles", "title": "CodeGraph: Find Circular Dependencies", "category": "CodeGraph" },
-      { "command": "codegraph.findDeadCode", "title": "CodeGraph: Find Dead Code", "category": "CodeGraph" },
-      { "command": "codegraph.findHubs", "title": "CodeGraph: Find Hub Symbols", "category": "CodeGraph" },
-      { "command": "codegraph.runAgentSwarm", "title": "CodeGraph: Run Agent Swarm (Populate Problems)", "category": "CodeGraph" },
-      { "command": "codegraph.generateFix", "title": "CodeGraph: Generate Verified Fix", "category": "CodeGraph" },
-      { "command": "codegraph.generateContext", "title": "CodeGraph: Generate Graph-RAG Context for Task", "category": "CodeGraph" },
-      { "command": "codegraph.openInBrowser", "title": "CodeGraph: Open Full Report in Browser", "category": "CodeGraph" },
-      { "command": "codegraph.clearFindings", "title": "CodeGraph: Clear Findings", "category": "CodeGraph" },
-      { "command": "codegraph.findingsView.refresh", "title": "Refresh", "icon": "$(refresh)" }
+      { "command": "codegraphLocal.scanWorkspace", "title": "CodeGraph Local: Scan Workspace", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.searchSymbols", "title": "CodeGraph Local: Search Symbols", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.showCallers", "title": "CodeGraph Local: Show Callers of Symbol at Cursor", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.showCallees", "title": "CodeGraph Local: Show Callees of Symbol at Cursor", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.showImpact", "title": "CodeGraph Local: Show Impact of Symbol at Cursor", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.findCycles", "title": "CodeGraph Local: Find Circular Dependencies", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.findDeadCode", "title": "CodeGraph Local: Find Dead Code", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.findHubs", "title": "CodeGraph Local: Find Hub Symbols", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.runAgentSwarm", "title": "CodeGraph Local: Run Agent Swarm (Populate Problems)", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.generateFix", "title": "CodeGraph Local: Generate Verified Fix", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.generateContext", "title": "CodeGraph Local: Generate Context for Task", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.clearFindings", "title": "CodeGraph Local: Clear Findings", "category": "CodeGraph Local" },
+      { "command": "codegraphLocal.findingsView.refresh", "title": "Refresh", "icon": "$(refresh)" },
+      { "command": "codegraphLocal.findingsView.rescan", "title": "Rescan", "icon": "$(sync)" }
     ],
     "menus": {
       "view/title": [
-        { "command": "codegraph.findingsView.refresh", "when": "view == codegraph.findingsView", "group": "navigation" }
+        { "command": "codegraphLocal.findingsView.rescan", "when": "view == codegraphLocal.findingsView", "group": "navigation" },
+        { "command": "codegraphLocal.findingsView.refresh", "when": "view == codegraphLocal.findingsView", "group": "navigation" }
       ]
     },
     "viewsContainers": {
       "activitybar": [
-        { "id": "codegraph", "title": "CodeGraph", "icon": "media/activitybar-icon.svg" }
+        { "id": "codegraphLocal", "title": "CodeGraph Local", "icon": "media/activitybar-icon.svg" }
       ]
     },
     "views": {
-      "codegraph": [
-        { "id": "codegraph.findingsView", "name": "Findings", "icon": "media/activitybar-icon.svg" }
+      "codegraphLocal": [
+        { "id": "codegraphLocal.findingsView", "name": "Findings", "icon": "media/activitybar-icon.svg" }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "codegraph.findingsView",
-        "contents": "No repo linked to this workspace yet.\n[Connect Workspace to a Repo](command:codegraph.connect)\nRequires a running CodeGraph server (self-hosted or local dev). Configure the URL in Settings under `codegraph.serverUrl`."
+        "view": "codegraphLocal.findingsView",
+        "contents": "No scan yet.\n[Scan Workspace](command:codegraphLocal.scanWorkspace)\nAnalyzes TypeScript/JavaScript files in the open workspace — fully local, no server, no network."
       }
     ],
     "configuration": {
-      "title": "CodeGraph",
+      "title": "CodeGraph Local",
       "properties": {
-        "codegraph.serverUrl": {
-          "type": "string",
-          "default": "http://localhost:4000",
-          "description": "Base URL of a running CodeGraph server (e.g. `cd CodeGraph/app && npm run dev`, or your own deployment)."
+        "codegraphLocal.exclude": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["**/node_modules/**", "**/dist/**", "**/out/**", "**/build/**", "**/.next/**", "**/.git/**", "**/coverage/**", "**/*.min.js"],
+          "description": "Glob patterns excluded from scanning."
         },
-        "codegraph.basicAuthUser": {
-          "type": "string",
-          "default": "",
-          "description": "HTTP Basic Auth username, only needed if the server has CG_BASIC_AUTH_PASSWORD set."
-        },
-        "codegraph.basicAuthPassword": {
-          "type": "string",
-          "default": "",
-          "description": "HTTP Basic Auth password, only needed if the server has CG_BASIC_AUTH_PASSWORD set. Stored in plain settings — prefer a per-machine local settings file, not a synced one."
-        },
-        "codegraph.requestTimeoutMs": {
+        "codegraphLocal.maxFiles": {
           "type": "number",
-          "default": 15000,
-          "description": "Timeout for ordinary API requests. Generate Verified Fix and Run Agent Swarm run synchronously server-side and use a longer timeout automatically."
+          "default": 4000,
+          "description": "Maximum number of files scanned per workspace, for performance on very large repos."
+        },
+        "codegraphLocal.godFileLoc": {
+          "type": "number",
+          "default": 500,
+          "description": "Line count above which a file is flagged as a god file by the Refactor agent."
+        },
+        "codegraphLocal.hubFanIn": {
+          "type": "number",
+          "default": 10,
+          "description": "Fan-in above which a symbol is flagged as a hub / hot path."
+        },
+        "codegraphLocal.autoScanOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically scan the workspace when it opens."
+        },
+        "codegraphLocal.rescanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically re-scan the whole workspace (debounced) when a tracked file is saved. Turn off for very large repos where a full rescan is too slow to run on every save."
         }
       }
     }
@@ -86,14 +96,18 @@
     "test": "vitest run",
     "lint": "eslint src --ext .ts"
   },
+  "dependencies": {
+    "diff": "^5.2.0",
+    "typescript": "^5.5.3"
+  },
   "devDependencies": {
+    "@types/diff": "^5.2.1",
     "@types/node": "^20.14.0",
     "@types/vscode": "^1.85.0",
     "@typescript-eslint/eslint-plugin": "^7.16.0",
     "@typescript-eslint/parser": "^7.16.0",
     "esbuild": "^0.23.0",
     "eslint": "^8.57.0",
-    "typescript": "^5.5.3",
     "vitest": "^1.6.0"
   }
 }

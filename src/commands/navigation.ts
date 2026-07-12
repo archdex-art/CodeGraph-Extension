@@ -1,6 +1,6 @@
 import { sep } from "node:path";
 import * as vscode from "vscode";
-import type { CodeSymbol } from "../api/types.js";
+import type { CodeSymbol } from "../engine/types.js";
 
 /** Converts an absolute file URI to the repo-relative POSIX path CodeGraph uses in every symbol/finding. */
 export function toRepoRelativePath(folder: vscode.WorkspaceFolder, fileUri: vscode.Uri): string {

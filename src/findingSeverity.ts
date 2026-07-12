@@ -1,4 +1,4 @@
-import type { Finding } from "./api/types.js";
+import type { Finding } from "./engine/types.js";
 
 /**
  * Maps a CodeGraph `Finding` to a VS Code-style severity level (0=Error,

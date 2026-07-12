@@ -11,3 +11,4 @@ vitest.config.ts
 **/*.ts
 node_modules/**
 .vscode/**
+smoke.js

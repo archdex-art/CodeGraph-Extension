@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "./api/types.js";
+import type { Finding } from "./engine/types.js";
 import { diagnosticMessageFor, diagnosticSeverityFor } from "./findingSeverity.js";
 
 function finding(overrides: Partial<Finding>): Finding {

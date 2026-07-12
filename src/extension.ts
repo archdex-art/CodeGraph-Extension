@@ -1,16 +1,22 @@
 import * as vscode from "vscode";
 import { registerAgentCommands } from "./commands/agents.js";
-import { registerConnectCommands } from "./commands/connect.js";
 import { registerContextCommand } from "./commands/context.js";
 import { registerIntelCommands } from "./commands/intel.js";
-import { registerMiscCommands } from "./commands/misc.js";
 import { FindingsDiagnostics } from "./diagnostics.js";
 import { CodeGraphSession } from "./session.js";
 import { HealthStatusBar } from "./statusBar.js";
 import { FindingsTreeProvider } from "./treeView/findingsProvider.js";
 
+function requireWorkspaceFolder(): vscode.WorkspaceFolder | undefined {
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (!folder) {
+    void vscode.window.showErrorMessage("CodeGraph Local: open a folder or workspace first.");
+  }
+  return folder;
+}
+
 export function activate(context: vscode.ExtensionContext): void {
-  const output = vscode.window.createOutputChannel("CodeGraph");
+  const output = vscode.window.createOutputChannel("CodeGraph Local");
   context.subscriptions.push(output);
 
   const session = new CodeGraphSession(context);
@@ -23,29 +29,63 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(statusBar);
 
   const findingsProvider = new FindingsTreeProvider(session);
-  context.subscriptions.push(vscode.window.registerTreeDataProvider("codegraph.findingsView", findingsProvider));
-  context.subscriptions.push(vscode.commands.registerCommand("codegraph.findingsView.refresh", () => findingsProvider.refresh()));
+  context.subscriptions.push(vscode.window.registerTreeDataProvider("codegraphLocal.findingsView", findingsProvider));
+  context.subscriptions.push(vscode.commands.registerCommand("codegraphLocal.findingsView.refresh", () => findingsProvider.refresh()));
 
-  registerConnectCommands(context, session, output);
+  context.subscriptions.push(
+    vscode.commands.registerCommand("codegraphLocal.scanWorkspace", async () => {
+      const folder = requireWorkspaceFolder();
+      if (!folder) return;
+
+      await vscode.window.withProgress(
+        { location: vscode.ProgressLocation.Notification, title: "CodeGraph Local: Scanning workspace…", cancellable: false },
+        async () => {
+          try {
+            await session.scanWorkspace(folder);
+            const res = session.index!.scanResult;
+            output.appendLine(`Scanned ${res.fileCount} files (${res.loc} LOC). Found ${res.graph.stats.symbols} symbols, ${res.graph.stats.edges} edges. Score: ${res.score}/100.`);
+            if (res.truncated) output.appendLine("[warn] Scan truncated due to maxFiles limit.");
+          } catch (error) {
+            output.appendLine(`[error] Scan failed: ${error instanceof Error ? error.message : String(error)}`);
+            void vscode.window.showErrorMessage(`CodeGraph Local scan failed: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        },
+      );
+    }),
+    vscode.commands.registerCommand("codegraphLocal.findingsView.rescan", () => vscode.commands.executeCommand("codegraphLocal.scanWorkspace")),
+  );
+
   registerIntelCommands(context, session, output);
   registerAgentCommands(context, session, diagnostics, output);
   registerContextCommand(context, session, output);
-  registerMiscCommands(context, session, output);
 
+  let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*");
   context.subscriptions.push(
-    vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("codegraph")) session.reloadConfig();
-    }),
+    watcher,
+    watcher.onDidChange(() => triggerRescan()),
+    watcher.onDidCreate(() => triggerRescan()),
+    watcher.onDidDelete(() => triggerRescan()),
   );
 
-  // If this workspace was already linked in a previous session, load it immediately.
-  if (session.linkedRepoId) {
-    session.refreshRepo().catch((error: unknown) => {
-      output.appendLine(`[warn] Could not load linked repo on startup: ${error instanceof Error ? error.message : String(error)}`);
-    });
+  function triggerRescan(): void {
+    const config = vscode.workspace.getConfiguration("codegraphLocal");
+    if (!config.get<boolean>("rescanOnSave")) return;
+    const folder = vscode.workspace.workspaceFolders?.[0];
+    if (!folder) return;
+
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      session.scanWorkspace(folder).catch((error) => output.appendLine(`[error] Auto-rescan failed: ${error}`));
+    }, 1000);
   }
 
-  output.appendLine("CodeGraph Companion activated.");
+  const config = vscode.workspace.getConfiguration("codegraphLocal");
+  if (config.get<boolean>("autoScanOnStartup") && vscode.workspace.workspaceFolders?.[0]) {
+    void vscode.commands.executeCommand("codegraphLocal.scanWorkspace");
+  }
+
+  output.appendLine("CodeGraph Local activated.");
 }
 
 export function deactivate(): void {

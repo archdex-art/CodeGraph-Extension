@@ -1,4 +1,4 @@
-import type { CodeSymbol } from "./api/types.js";
+import type { CodeSymbol } from "./engine/types.js";
 
 /**
  * Finds the symbol a cursor is "inside" or nearest to, given every symbol

@@ -1,98 +1,70 @@
 import * as vscode from "vscode";
-import { CodeGraphClient } from "./api/client.js";
-import type { RemediationPlan, RepoDetail } from "./api/types.js";
-import { readConfig } from "./config.js";
-import { RepoLink } from "./repoLink.js";
+import type { RemediationPlan } from "./engine/types.js";
+import { WorkspaceIndex } from "./engine/workspaceIndex.js";
+import { runSwarm } from "./engine/workspaceIndex.js";
 
 /**
- * Central mutable state for the extension: the API client (rebuilt on
- * config change), which repo the active workspace folder is linked to,
- * and the last-fetched `RepoDetail`/`RemediationPlan`. Everything that
- * needs to react to state changes (status bar, tree view, diagnostics)
- * subscribes to `onDidChange` rather than each command file reaching into
- * globals — this is the same "one owning session object, everything else
- * subscribes" shape as a typical language-server client extension.
+ * Central mutable state for the extension: owns the `WorkspaceIndex`
+ * (the local analysis engine) and the last-run `RemediationPlan`.
+ * Everything that needs to react to state changes (status bar, tree view,
+ * diagnostics) subscribes to `onDidChange`.
  */
 export class CodeGraphSession implements vscode.Disposable {
-  private client: CodeGraphClient;
-  private repoId: string | undefined;
-  private repoDetail: RepoDetail | undefined;
-  private plan: RemediationPlan | undefined;
+  private _index: WorkspaceIndex | undefined;
+  private _plan: RemediationPlan | undefined;
   private readonly changeEmitter = new vscode.EventEmitter<void>();
   readonly onDidChange = this.changeEmitter.event;
-  readonly repoLink: RepoLink;
 
-  constructor(context: vscode.ExtensionContext) {
-    this.repoLink = new RepoLink(context);
-    this.client = CodeGraphSession.buildClient();
+  constructor(private readonly context: vscode.ExtensionContext) {}
 
-    const folder = vscode.workspace.workspaceFolders?.[0];
-    if (folder) this.repoId = this.repoLink.get(folder);
-  }
-
-  private static buildClient(): CodeGraphClient {
-    const config = readConfig();
-    return new CodeGraphClient({
-      baseUrl: config.serverUrl,
-      basicAuthUser: config.basicAuthUser || undefined,
-      basicAuthPassword: config.basicAuthPassword || undefined,
-      timeoutMs: config.requestTimeoutMs,
-    });
-  }
-
-  /** Call when `codegraph.*` settings change — picks up a new server URL/credentials. */
-  reloadConfig(): void {
-    this.client = CodeGraphSession.buildClient();
-    this.changeEmitter.fire();
-  }
-
-  getClient(): CodeGraphClient {
-    return this.client;
-  }
-
-  get linkedRepoId(): string | undefined {
-    return this.repoId;
-  }
-
-  get repo(): RepoDetail | undefined {
-    return this.repoDetail;
+  get index(): WorkspaceIndex | undefined {
+    return this._index;
   }
 
   get remediationPlan(): RemediationPlan | undefined {
-    return this.plan;
+    return this._plan;
   }
 
-  async link(folder: vscode.WorkspaceFolder, repoId: string): Promise<void> {
-    this.repoId = repoId;
-    this.plan = undefined;
-    await this.repoLink.set(folder, repoId);
-    await this.refreshRepo();
-  }
+  /** Performs a full synchronous scan of the workspace, rebuilding the index. */
+  async scanWorkspace(folder: vscode.WorkspaceFolder): Promise<void> {
+    const config = vscode.workspace.getConfiguration("codegraphLocal");
+    this._index = new WorkspaceIndex(folder.uri.fsPath, {
+      excludeGlobs: config.get<string[]>("exclude") ?? [],
+      maxFiles: config.get<number>("maxFiles") ?? 4000,
+      godFileLoc: config.get<number>("godFileLoc") ?? 500,
+    });
 
-  async unlink(folder: vscode.WorkspaceFolder): Promise<void> {
-    this.repoId = undefined;
-    this.repoDetail = undefined;
-    this.plan = undefined;
-    await this.repoLink.set(folder, undefined);
+    // The scan is synchronous (Node fs calls), but we wrap it in a microtask
+    // so the UI can paint the "Scanning..." progress bar first.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    this._index.scan();
+    
+    // Clear old plan when graph changes
+    this._plan = undefined;
     this.changeEmitter.fire();
   }
 
-  async refreshRepo(): Promise<RepoDetail | undefined> {
-    if (!this.repoId) return undefined;
-    this.repoDetail = await this.client.getRepo(this.repoId);
-    this.changeEmitter.fire();
-    return this.repoDetail;
-  }
+  runAgentSwarm(): RemediationPlan {
+    if (!this._index || !this._index.isIndexed) {
+      throw new Error("Workspace not scanned. Run 'CodeGraph Local: Scan Workspace' first.");
+    }
 
-  async runAgentSwarm(): Promise<RemediationPlan> {
-    if (!this.repoId) throw new Error("No repo linked to this workspace. Run 'CodeGraph: Connect Workspace to a Repo' first.");
-    this.plan = await this.client.runAgentSwarm(this.repoId);
+    const config = vscode.workspace.getConfiguration("codegraphLocal");
+    this._plan = runSwarm(
+      {
+        engine: this._index.queryEngine,
+        issues: this._index.scanResult.issues,
+        hubFanIn: config.get<number>("hubFanIn") ?? 10,
+      },
+      this._index.scanResult.score,
+    );
+
     this.changeEmitter.fire();
-    return this.plan;
+    return this._plan;
   }
 
   clearPlan(): void {
-    this.plan = undefined;
+    this._plan = undefined;
     this.changeEmitter.fire();
   }
 

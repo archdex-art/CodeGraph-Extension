@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { Finding, Priority } from "../api/types.js";
+import type { Finding, Priority } from "../engine/types.js";
 import type { CodeGraphSession } from "../session.js";
 
 const PRIORITY_ORDER: readonly Priority[] = ["P0", "P1", "P2", "P3"];
@@ -25,7 +25,7 @@ type FindingsNode =
   | { readonly kind: "priority"; readonly priority: Priority; readonly findings: readonly Finding[] }
   | { readonly kind: "finding"; readonly finding: Finding };
 
-/** Populates the "CodeGraph: Findings" activity-bar view from the last-run agent swarm plan. */
+/** Populates the "CodeGraph Local: Findings" activity-bar view from the last-run agent swarm plan. */
 export class FindingsTreeProvider implements vscode.TreeDataProvider<FindingsNode> {
   private readonly emitter = new vscode.EventEmitter<FindingsNode | undefined>();
   readonly onDidChangeTreeData = this.emitter.event;
@@ -45,7 +45,7 @@ export class FindingsTreeProvider implements vscode.TreeDataProvider<FindingsNod
     if (node.kind === "priority") {
       const item = new vscode.TreeItem(`${node.priority} — ${node.findings.length} finding${node.findings.length === 1 ? "" : "s"}`, vscode.TreeItemCollapsibleState.Collapsed);
       item.iconPath = new vscode.ThemeIcon(PRIORITY_ICON[node.priority]);
-      item.contextValue = "codegraph.priorityGroup";
+      item.contextValue = "codegraphLocal.priorityGroup";
       return item;
     }
 
@@ -53,7 +53,7 @@ export class FindingsTreeProvider implements vscode.TreeDataProvider<FindingsNod
     const item = new vscode.TreeItem(finding.title, vscode.TreeItemCollapsibleState.None);
     item.description = `${finding.file}:${finding.line}`;
     item.iconPath = new vscode.ThemeIcon(AGENT_ICON[finding.agent] ?? "circle-outline");
-    item.contextValue = "codegraph.finding";
+    item.contextValue = "codegraphLocal.finding";
     item.tooltip = new vscode.MarkdownString(
       `**${finding.agent}** · severity ${finding.severity}/5 · confidence ${Math.round(finding.confidence * 100)}% · effort ${finding.effort}\n\n` +
         `${finding.detail}\n\n**Suggested fix:** ${finding.suggestedFix}` +
@@ -61,7 +61,7 @@ export class FindingsTreeProvider implements vscode.TreeDataProvider<FindingsNod
           ? `\n\n_Corroborated by: ${finding.corroboratedBy.join(", ")}_`
           : ""),
     );
-    item.command = { command: "codegraph.revealFinding", title: "Open in Editor", arguments: [finding] };
+    item.command = { command: "codegraphLocal.revealFinding", title: "Open in Editor", arguments: [finding] };
     return item;
   }
 
@@ -73,7 +73,7 @@ export class FindingsTreeProvider implements vscode.TreeDataProvider<FindingsNod
       return PRIORITY_ORDER.map((priority) => ({
         kind: "priority" as const,
         priority,
-        findings: plan.buckets[priority] ?? [],
+        findings: (plan.buckets[priority] as Finding[]) ?? [],
       })).filter((group) => group.findings.length > 0);
     }
 

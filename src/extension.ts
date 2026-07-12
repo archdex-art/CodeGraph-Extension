@@ -44,12 +44,13 @@ export function activate(context: vscode.ExtensionContext): void {
         { location: vscode.ProgressLocation.Notification, title: "CodeGraph Local: Scanning workspace…", cancellable: false },
         async () => {
           try {
+            output.appendLine(`Scanning ${folder.uri.fsPath}...`);
             await session.scanWorkspace(folder);
             const res = session.index!.scanResult;
             output.appendLine(`Scanned ${res.fileCount} files (${res.loc} LOC). Found ${res.graph.stats.symbols} symbols, ${res.graph.stats.edges} edges. Score: ${res.score}/100.`);
             if (res.truncated) output.appendLine("[warn] Scan truncated due to maxFiles limit.");
           } catch (error) {
-            output.appendLine(`[error] Scan failed: ${error instanceof Error ? error.message : String(error)}`);
+            output.appendLine(`[error] Scan failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
             void vscode.window.showErrorMessage(`CodeGraph Local scan failed: ${error instanceof Error ? error.message : String(error)}`);
           }
         },
@@ -62,12 +63,11 @@ export function activate(context: vscode.ExtensionContext): void {
   registerContextCommand(context, session, output);
 
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
-  const watcher = vscode.workspace.createFileSystemWatcher("**/*");
   context.subscriptions.push(
-    watcher,
-    watcher.onDidChange(() => triggerRescan()),
-    watcher.onDidCreate(() => triggerRescan()),
-    watcher.onDidDelete(() => triggerRescan()),
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      if (!/\.(ts|tsx|js|jsx|mjs|cjs|json)$/.test(document.uri.fsPath)) return;
+      triggerRescan();
+    }),
   );
 
   function triggerRescan(): void {
@@ -78,8 +78,8 @@ export function activate(context: vscode.ExtensionContext): void {
 
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-      session.scanWorkspace(folder).catch((error) => output.appendLine(`[error] Auto-rescan failed: ${error}`));
-    }, 1000);
+      session.scanWorkspace(folder).catch((error: unknown) => output.appendLine(`[error] Auto-rescan failed: ${error instanceof Error ? error.message : String(error)}`));
+    }, 1500);
   }
 
   const config = vscode.workspace.getConfiguration("codegraphLocal");

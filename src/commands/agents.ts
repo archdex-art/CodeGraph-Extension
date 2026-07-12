@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import type { Finding, RemediationPlan } from "../engine/types.js";
-import { executeFixes } from "../engine/workspaceIndex.js";
+import { executeFixes, WorkspaceIndex } from "../engine/workspaceIndex.js";
 import { FindingsDiagnostics } from "../diagnostics.js";
 import type { CodeGraphSession } from "../session.js";
 import { openFileAtLine } from "./navigation.js";
@@ -57,7 +57,7 @@ async function generateFix(session: CodeGraphSession, output: vscode.OutputChann
         // Run the sandboxed execution using the same configuration as the main scan
         const result = executeFixes(folder.uri.fsPath, (root) => {
           const config = vscode.workspace.getConfiguration("codegraphLocal");
-          const index = new (session.index!.constructor as any)(root, {
+          const index = new WorkspaceIndex(root, {
             excludeGlobs: config.get<string[]>("exclude") ?? [],
             maxFiles: config.get<number>("maxFiles") ?? 4000,
             godFileLoc: config.get<number>("godFileLoc") ?? 500,

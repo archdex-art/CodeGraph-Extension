@@ -3,7 +3,7 @@ const path = require("path");
 
 const root = path.resolve(__dirname);
 const index = new WorkspaceIndex(root, {
-  excludeGlobs: ["**/node_modules/**", "**/dist/**", "**/bundle/**", "**.test.ts"],
+  excludeGlobs: ["**/node_modules/**", "**/dist/**", "**/bundle/**", "**/media/**", "**/*.test.ts"],
   maxFiles: 1000,
   godFileLoc: 500,
 });

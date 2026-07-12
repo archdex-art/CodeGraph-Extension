@@ -1,20 +1,13 @@
 import * as esbuild from "esbuild";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { mkdirSync, copyFileSync } from "node:fs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const watch = process.argv.includes("--watch");
 
-/**
- * Bundles the extension entry point into a single bundle/extension.js —
- * kept separate from tsc's dist/ (used only for type-checking). `main` in
- * package.json points here, so the same self-contained artifact runs
- * whether launched via F5 or installed from a packaged .vsix. `vscode`
- * stays external (provided by the extension host at runtime); everything
- * else is bundled since there's no other workspace package to keep
- * external here (unlike a monorepo, this is a single focused extension).
- */
-const options = {
+// 1. Build Extension Host
+const extOptions = {
   entryPoints: [join(here, "src", "extension.ts")],
   bundle: true,
   outfile: join(here, "bundle", "extension.js"),
@@ -26,11 +19,34 @@ const options = {
   sourcemap: watch,
 };
 
+// 2. Build Webview React App
+mkdirSync(join(here, "media"), { recursive: true });
+const webviewOptions = {
+  entryPoints: [join(here, "webview-ui", "src", "index.tsx")],
+  bundle: true,
+  outfile: join(here, "media", "webview.js"),
+  format: "iife",
+  target: "es2020",
+  minify: !watch,
+  sourcemap: watch,
+  define: { "process.env.NODE_ENV": watch ? '"development"' : '"production"' },
+};
+
+// Copy styles
+try {
+  copyFileSync(join(here, "webview-ui", "src", "styles.css"), join(here, "media", "webview.css"));
+} catch (e) {
+  // Ignore on first run before file exists
+}
+
 if (watch) {
-  const ctx = await esbuild.context(options);
-  await ctx.watch();
-  console.log("watching...");
+  const extCtx = await esbuild.context(extOptions);
+  const webCtx = await esbuild.context(webviewOptions);
+  await extCtx.watch();
+  await webCtx.watch();
+  console.log("watching extension and webview...");
 } else {
-  await esbuild.build(options);
-  console.log("bundled ->", options.outfile);
+  await esbuild.build(extOptions);
+  await esbuild.build(webviewOptions);
+  console.log("bundled ->", extOptions.outfile, "and", webviewOptions.outfile);
 }

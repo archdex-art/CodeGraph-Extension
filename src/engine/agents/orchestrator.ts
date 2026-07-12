@@ -31,8 +31,8 @@ export function runSwarm(context: SpecialistContext, currentScore: number): Reme
     if (finding.priority) buckets[finding.priority].push(finding);
   }
 
-  for (const [p, list] of Object.entries(buckets)) {
-    (list as Finding[]).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  for (const list of Object.values(buckets)) {
+    list.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
   }
 
   const topFindings = [...buckets.P0, ...buckets.P1, ...buckets.P2, ...buckets.P3].slice(0, 60);

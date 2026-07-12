@@ -4,7 +4,7 @@ import { buildSymbolGraph } from "./graphBuilder.js";
 import { computeHealthScore } from "./healthScore.js";
 import { ModuleResolver } from "./moduleResolver.js";
 import { QueryEngine } from "./queryEngine.js";
-import { extractFile, supportsFile } from "./symbolExtractor.js";
+import { extractFile, SUPPORTED_EXTENSIONS } from "./symbolExtractor.js";
 import { scanFiles } from "./fileScanner.js";
 import type { ScanResult } from "./types.js";
 
@@ -46,7 +46,7 @@ export class WorkspaceIndex {
 
   scan(): ScanResult {
     const scanOpts = {
-      extensions: [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"],
+      extensions: SUPPORTED_EXTENSIONS,
       excludeGlobs: this.options.excludeGlobs,
       maxFiles: this.options.maxFiles,
     };

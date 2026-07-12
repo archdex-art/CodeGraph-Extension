@@ -9,41 +9,131 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Linters", "Visualization", "Other"],
-  "keywords": ["code intelligence", "health score", "call graph", "remediation", "dead code", "circular dependency"],
-  "activationEvents": ["onStartupFinished"],
+  "categories": [
+    "Linters",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "code intelligence",
+    "health score",
+    "call graph",
+    "remediation",
+    "dead code",
+    "circular dependency"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./bundle/extension.js",
   "contributes": {
     "commands": [
-      { "command": "codegraphLocal.scanWorkspace", "title": "CodeGraph Local: Scan Workspace", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.searchSymbols", "title": "CodeGraph Local: Search Symbols", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.showCallers", "title": "CodeGraph Local: Show Callers of Symbol at Cursor", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.showCallees", "title": "CodeGraph Local: Show Callees of Symbol at Cursor", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.showImpact", "title": "CodeGraph Local: Show Impact of Symbol at Cursor", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.findCycles", "title": "CodeGraph Local: Find Circular Dependencies", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.findDeadCode", "title": "CodeGraph Local: Find Dead Code", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.findHubs", "title": "CodeGraph Local: Find Hub Symbols", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.runAgentSwarm", "title": "CodeGraph Local: Run Agent Swarm (Populate Problems)", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.generateFix", "title": "CodeGraph Local: Generate Verified Fix", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.generateContext", "title": "CodeGraph Local: Generate Context for Task", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.clearFindings", "title": "CodeGraph Local: Clear Findings", "category": "CodeGraph Local" },
-      { "command": "codegraphLocal.findingsView.refresh", "title": "Refresh", "icon": "$(refresh)" },
-      { "command": "codegraphLocal.findingsView.rescan", "title": "Rescan", "icon": "$(sync)" }
+      {
+        "command": "codegraphLocal.showDashboard",
+        "title": "CodeGraph Local: Show Dashboard",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.scanWorkspace",
+        "title": "CodeGraph Local: Scan Workspace",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.searchSymbols",
+        "title": "CodeGraph Local: Search Symbols",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.showCallers",
+        "title": "CodeGraph Local: Show Callers of Symbol at Cursor",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.showCallees",
+        "title": "CodeGraph Local: Show Callees of Symbol at Cursor",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.showImpact",
+        "title": "CodeGraph Local: Show Impact of Symbol at Cursor",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.findCycles",
+        "title": "CodeGraph Local: Find Circular Dependencies",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.findDeadCode",
+        "title": "CodeGraph Local: Find Dead Code",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.findHubs",
+        "title": "CodeGraph Local: Find Hub Symbols",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.runAgentSwarm",
+        "title": "CodeGraph Local: Run Agent Swarm (Populate Problems)",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.generateFix",
+        "title": "CodeGraph Local: Generate Verified Fix",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.generateContext",
+        "title": "CodeGraph Local: Generate Context for Task",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.clearFindings",
+        "title": "CodeGraph Local: Clear Findings",
+        "category": "CodeGraph Local"
+      },
+      {
+        "command": "codegraphLocal.findingsView.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codegraphLocal.findingsView.rescan",
+        "title": "Rescan",
+        "icon": "$(sync)"
+      }
     ],
     "menus": {
       "view/title": [
-        { "command": "codegraphLocal.findingsView.rescan", "when": "view == codegraphLocal.findingsView", "group": "navigation" },
-        { "command": "codegraphLocal.findingsView.refresh", "when": "view == codegraphLocal.findingsView", "group": "navigation" }
+        {
+          "command": "codegraphLocal.findingsView.rescan",
+          "when": "view == codegraphLocal.findingsView",
+          "group": "navigation"
+        },
+        {
+          "command": "codegraphLocal.findingsView.refresh",
+          "when": "view == codegraphLocal.findingsView",
+          "group": "navigation"
+        }
       ]
     },
     "viewsContainers": {
       "activitybar": [
-        { "id": "codegraphLocal", "title": "CodeGraph Local", "icon": "media/activitybar-icon.svg" }
+        {
+          "id": "codegraphLocal",
+          "title": "CodeGraph Local",
+          "icon": "media/activitybar-icon.svg"
+        }
       ]
     },
     "views": {
       "codegraphLocal": [
-        { "id": "codegraphLocal.findingsView", "name": "Findings", "icon": "media/activitybar-icon.svg" }
+        {
+          "id": "codegraphLocal.findingsView",
+          "name": "Findings",
+          "icon": "media/activitybar-icon.svg"
+        }
       ]
     },
     "viewsWelcome": [
@@ -57,8 +147,23 @@
       "properties": {
         "codegraphLocal.exclude": {
           "type": "array",
-          "items": { "type": "string" },
-          "default": ["**/node_modules/**", "**/dist/**", "**/out/**", "**/build/**", "**/.next/**", "**/.git/**", "**/coverage/**", "**/*.min.js"],
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/out/**",
+            "**/build/**",
+            "**/bundle/**",
+            "**/media/**",
+            "**/.next/**",
+            "**/.nuxt/**",
+            "**/.git/**",
+            "**/coverage/**",
+            "**/*.min.js",
+            "**/vendor/**"
+          ],
           "description": "Glob patterns excluded from scanning."
         },
         "codegraphLocal.maxFiles": {
@@ -97,12 +202,20 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
+    "cytoscape": "^3.34.0",
+    "cytoscape-fcose": "^2.2.0",
     "diff": "^5.2.0",
+    "lucide-react": "^1.24.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "typescript": "^5.5.3"
   },
   "devDependencies": {
+    "@types/cytoscape": "^3.21.9",
     "@types/diff": "^5.2.1",
     "@types/node": "^20.14.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
     "@types/vscode": "^1.85.0",
     "@typescript-eslint/eslint-plugin": "^7.16.0",
     "@typescript-eslint/parser": "^7.16.0",

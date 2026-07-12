@@ -9,6 +9,8 @@ vitest.config.ts
 .eslintrc.json
 .gitignore
 **/*.ts
+**/*.tsx
+webview-ui/**
 node_modules/**
 .vscode/**
 smoke.js

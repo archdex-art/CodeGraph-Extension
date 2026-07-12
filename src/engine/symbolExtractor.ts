@@ -34,7 +34,7 @@ const EXTENSION_LANGUAGE: Record<string, string> = {
   ".cjs": "javascript",
 };
 
-const SUPPORTED_EXTENSIONS = Object.keys(EXTENSION_LANGUAGE);
+export const SUPPORTED_EXTENSIONS = Object.keys(EXTENSION_LANGUAGE);
 
 export function supportsFile(path: string): boolean {
   return SUPPORTED_EXTENSIONS.includes(extname(path));

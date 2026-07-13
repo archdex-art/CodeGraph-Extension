@@ -1,5 +1,8 @@
 # CodeGraph Local — Standalone Code Intelligence
 
+[![CI](https://github.com/archdex-art/CodeGraph-Extension/actions/workflows/ci.yml/badge.svg)](https://github.com/archdex-art/CodeGraph-Extension/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 **A self-contained, in-process code analysis engine for VS Code.**
 
 CodeGraph Local brings symbol-level code intelligence, a blast-radius-weighted health score, and a deterministic 7-agent remediation swarm directly into your editor sidebar. **It is fully standalone.** No external server, no network calls, no SQLite database, no LLM API keys. Install it, and it analyzes whatever TypeScript/JavaScript workspace you have open.
@@ -60,6 +63,10 @@ npm run lint
 ```
 
 Press **F5** in VS Code to launch the Extension Development Host.
+
+The packaged extension bundles the full TypeScript compiler into `bundle/extension.js` (needed for in-process AST-based symbol extraction — see [Architecture](#architecture)), which is why the `.vsix` is a few MB rather than a few hundred KB; this is expected, not bloat.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the pre-PR checklist and code conventions, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community guidelines.
 
 ## Known Limitations
 

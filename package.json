@@ -231,8 +231,8 @@
     "@types/vscode": "^1.85.0",
     "@typescript-eslint/eslint-plugin": "^7.16.0",
     "@typescript-eslint/parser": "^7.16.0",
-    "esbuild": "^0.23.0",
+    "esbuild": "^0.28.1",
     "eslint": "^8.57.0",
-    "vitest": "^1.6.0"
+    "vitest": "^4.1.10"
   }
 }
